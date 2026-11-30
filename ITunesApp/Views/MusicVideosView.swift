@@ -43,12 +43,14 @@ struct MusicVideosView: View {
 
                 List(videos) { video in
 
-                    MusicVideoRowComponent(
-                        trackName: video.trackName,
-                        artistName: video.artistName,
-                        trackTimeMillis: video.trackTimeMillis,
-                        artworkUrl100: video.artworkUrl100
-                    )
+                    navigationLink(destination: MusicVideoDetailView(musicVideo: video)) {
+                        MusicVideoRowComponent(
+                            trackName: video.trackName,
+                            artistName: video.artistName,
+                            trackTimeMillis: video.trackTimeMillis,
+                            artworkUrl100: video.artworkUrl100
+                        )
+                    }
                 }
 
             case .empty:

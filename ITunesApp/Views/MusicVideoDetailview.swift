@@ -14,9 +14,16 @@ struct MusicVideoDetailView: View {
 
             VStack(spacing: 24) {
 
+                if let player {
 
+                    VideoPlayer(player: player)
+                        .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 16)
+                        )
+                } else {
                 videoPreview
-
+                }
 
                 VStack(spacing: 6) {
 
