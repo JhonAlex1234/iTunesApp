@@ -6,15 +6,27 @@ struct MusicVideoRowComponent: View {
     let artistName: String
     let trackTimeMillis: Int?
 
+    // URL de la miniatura del videoclip
+    var artworkUrl100: String? = nil
+
     var body: some View {
 
         HStack(spacing: 12) {
 
-            Image("VideoIconGrey")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 60, height: 60)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+            AsyncImage(url: URL(string: artworkUrl100 ?? "")) { image in
+
+                image
+                    .resizable()
+                    .scaledToFit()
+
+            } placeholder: {
+
+                Image("VideoIconGrey")
+                    .resizable()
+                    .scaledToFit()
+            }
+            .frame(width: 60, height: 60)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 4) {
 

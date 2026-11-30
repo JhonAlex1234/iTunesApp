@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MusicVideosView: View {
 
-    // Variable para buscar hay que acabar de configurarla
+    // Variable para buscar videoclips
     @State private var searchText: String = ""
 
     // Variable para los vídeos musicales
@@ -20,8 +20,9 @@ struct MusicVideosView: View {
     var body: some View {
 
         Group {
+            switch store.musicVideosState {
 
-            if store.musicVideos.isEmpty {
+            case .idle:
 
                 SearchStateComponent(
                     icon: "play.rectangle",
@@ -29,17 +30,46 @@ struct MusicVideosView: View {
                     message: "Search by title or artist, then tap Search."
                 )
 
-            } else {
+            case .loading:
 
-                List(store.musicVideos) { video in
+                SearchStateComponent(
+                    icon: "play.rectangle",
+                    title: "Loading",
+                    message: "Searching for music videos...",
+                    isLoading: true
+                )
+
+            case .loaded(let videos):
+
+                List(videos) { video in
 
                     MusicVideoRowComponent(
                         trackName: video.trackName,
                         artistName: video.artistName,
-                        trackTimeMillis: video.trackTimeMillis
+                        trackTimeMillis: video.trackTimeMillis,
+                        artworkUrl100: video.artworkUrl100
                     )
-
                 }
+
+            case .empty:
+
+                SearchStateComponent(
+                    icon: "magnifyingglass",
+                    title: "No results found",
+                    message: "Try searching for another music video or artist."
+                )
+
+            case .error(let message):
+
+                SearchStateComponent(
+                    icon: "exclamationmark.triangle",
+                    title: "Error",
+                    message: message,
+                    buttonTitle: "Try again",
+                    action: {
+                        store.getMusicVideos(searchText)
+                    }
+                )
             }
         }
         .navigationTitle(title)
@@ -49,6 +79,9 @@ struct MusicVideosView: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Search by title or artist"
         )
+        .onSubmit(of: .search) {
+            store.getMusicVideos(searchText)
+        }
     }
 }
 
