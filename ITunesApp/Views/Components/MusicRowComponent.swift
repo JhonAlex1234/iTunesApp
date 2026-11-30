@@ -7,14 +7,22 @@ struct MusicRowComponent: View {
     let trackName: String
     let artistName: String
     let secondaryText: String
+    var artworkUrl100: String? = nil
 
     var body: some View {
 
         HStack {
-
-            Image(imageName)
-                .resizable()
-                .scaledToFill()
+            AsyncImage(url: URL(string: artworkUrl100 ?? "")){ image in
+                
+                image
+                    .resizable()
+                    .scaledToFill()
+                
+            } placeholder: {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFill()
+            }
                 .frame(width: 64, height: 64)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .padding(.all, 8)

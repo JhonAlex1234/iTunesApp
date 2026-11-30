@@ -51,7 +51,8 @@ struct SongsView: View {
                         MusicRowComponent(
                             trackName: song.trackName,
                             artistName: song.artistName,
-                            secondaryText: song.collectionName
+                            secondaryText: song.collectionName,
+                            artworkUrl100: song.artworkUrl100
                         )
                     }
                 }

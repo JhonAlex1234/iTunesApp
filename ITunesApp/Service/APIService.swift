@@ -61,4 +61,27 @@ struct APIService{
             stringURL: url.absoluteString
         )
     }
+    
+    
+    // Buscar videoclips
+    static func fetchMusicVideos(searchText: String) async throws -> [MusicVideo] {
+
+        var components = URLComponents(
+            string: "https://itunes.apple.com/search"
+        )
+
+        components?.queryItems = [
+            URLQueryItem(name: "term", value: searchText),
+            URLQueryItem(name: "media", value: "musicVideo"),
+            URLQueryItem(name: "entity", value: "musicVideo")
+        ]
+
+        guard let url = components?.url else {
+            throw APIError.invalidURL
+        }
+
+        return try await fetchData(
+            stringURL: url.absoluteString
+        )
+    }
 }
