@@ -3,7 +3,9 @@ import SwiftUI
 import AVKit
 
 struct MusicVideoDetailView: View {
-
+    
+    @Environment(MusicStore.self) private var musicStore
+    
     let video: MusicVideo
 
     @State private var player: AVPlayer?
@@ -76,8 +78,20 @@ struct MusicVideoDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Video Details")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                let isFavorite = musicStore.favoriteVideos.contains { $0.id == video.id }
 
+                Button {
+                    musicStore.toggleFavorite(video)
+                } label: {
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
+                        .foregroundStyle(Color.accentColor)
+                }
+                .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
+            }
+        }
+        .onAppear {
             if let previewUrl = video.previewUrl,
                let url = URL(string: previewUrl),
                !previewUrl.isEmpty {

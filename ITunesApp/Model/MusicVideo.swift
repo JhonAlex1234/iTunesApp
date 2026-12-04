@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct MusicVideo: Identifiable, Decodable, Equatable {
+struct MusicVideo: Identifiable, Codable, Equatable {
 
     var id: Int
 

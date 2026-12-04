@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Song: Identifiable, Decodable, Equatable{
+struct Song: Identifiable, Codable, Equatable{
     
     var id: Int
     private(set) var trackName: String

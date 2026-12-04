@@ -11,7 +11,9 @@ struct MusicVideosView: View {
 
     // Variable para buscar videoclips
     @State private var searchText: String = ""
-
+    
+    @State private var showFavorites = false
+    
     // Variable para los vídeos musicales
     @Environment(MusicStore.self) private var store
 
@@ -43,7 +45,7 @@ struct MusicVideosView: View {
 
                 List(videos) { video in
 
-                    navigationLink(destination: MusicVideoDetailView(musicVideo: video)) {
+                    NavigationLink(destination: MusicVideoDetailView(video: video)) {
                         MusicVideoRowComponent(
                             trackName: video.trackName,
                             artistName: video.artistName,
@@ -84,7 +86,38 @@ struct MusicVideosView: View {
         .onSubmit(of: .search) {
             store.getMusicVideos(searchText)
         }
-    }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Favorites", systemImage: "heart") {
+                    showFavorites = true
+                }.foregroundStyle(Color.accentColor)
+            }
+        }
+        .sheet(isPresented: $showFavorites) {
+            NavigationStack {
+                Group {
+                    if store.favoriteVideos.isEmpty {
+                        ContentUnavailableView("No favorite music videos yet", systemImage: "heart")
+                    } else {
+                        List(store.favoriteVideos) { video in
+                            NavigationLink {
+                                MusicVideoDetailView(video: video)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(video.trackName)
+                                    Text(video.artistName)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationTitle("Favorites")
+                .toolbar {
+                    Button("Close") { showFavorites = false }
+                }
+            }
+        }    }
 }
 
 #Preview {

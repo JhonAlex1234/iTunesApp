@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct SongDetailView: View {
-
+    
+    @Environment(MusicStore.self) private var musicStore
+    
     let song: Song
 
     var body: some View {
@@ -73,7 +75,19 @@ struct SongDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Song Details")
         .navigationBarTitleDisplayMode(.inline)
-    }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                let isFavorite = musicStore.favoriteSongs.contains { $0.id == song.id }
+
+                Button {
+                    musicStore.toggleFavorite(song)
+                } label: {
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
+                        .foregroundStyle(Color.accentColor)
+                }
+                .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
+            }
+        }    }
 
     private var duration: String {
 

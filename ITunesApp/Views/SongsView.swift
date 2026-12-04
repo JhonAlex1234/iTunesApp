@@ -11,7 +11,9 @@ struct SongsView: View {
 
     // Variable para buscar canciones
     @State private var searchText: String = ""
-
+    
+    @State private var showFavorites = false
+    
     // ViewModel de la música
     @Environment(MusicStore.self) private var store
 
@@ -88,7 +90,41 @@ struct SongsView: View {
         .onSubmit(of: .search) {
             store.getSongs(searchText)
         }
-    }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Favorites", systemImage: "heart") {
+                    showFavorites = true
+                }
+                .tint(Color.accentColor)
+            }
+        }
+        .sheet(isPresented: $showFavorites) {
+            NavigationStack {
+                Group {
+                    if store.favoriteSongs.isEmpty {
+                        ContentUnavailableView("No favorite songs yet", systemImage: "heart")
+                    } else {
+                        List(store.favoriteSongs) { song in
+                            NavigationLink {
+                                SongDetailView(song: song)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(song.trackName)
+                                    Text(song.artistName)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationTitle("Favorite Songs")
+                .toolbar {
+                    Button("Close") {
+                        showFavorites = false
+                    }
+                }
+            }
+        }    }
 }
 
 #Preview {
