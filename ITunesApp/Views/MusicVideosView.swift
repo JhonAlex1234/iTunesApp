@@ -13,6 +13,7 @@ struct MusicVideosView: View {
     @State private var searchText: String = ""
     
     @State private var showFavorites = false
+    @State private var sortOption: SortOption = .relevance
     
     // Variable para los vídeos musicales
     @Environment(MusicStore.self) private var store
@@ -43,7 +44,7 @@ struct MusicVideosView: View {
 
             case .loaded(let videos):
 
-                List(videos) { video in
+                List(store.sortedMusicVideos(videos, by: sortOption)) { video in
 
                     NavigationLink(destination: MusicVideoDetailView(video: video)) {
                         MusicVideoRowComponent(
@@ -88,9 +89,24 @@ struct MusicVideosView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Sort by", selection: $sortOption) {
+                        ForEach(SortOption.allCases, id: \.self) { option in
+                            Text(option.rawValue)
+                                .tag(option)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                }
+                .accessibilityLabel("Sort results")
+            }
+
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("Favorites", systemImage: "heart") {
                     showFavorites = true
-                }.foregroundStyle(Color.accentColor)
+                }
+                .tint(Color.accentColor)
             }
         }
         .sheet(isPresented: $showFavorites) {

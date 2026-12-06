@@ -13,6 +13,7 @@ struct SongsView: View {
     @State private var searchText: String = ""
     
     @State private var showFavorites = false
+    @State private var sortOption: SortOption = .relevance
     
     // ViewModel de la música
     @Environment(MusicStore.self) private var store
@@ -44,7 +45,7 @@ struct SongsView: View {
 
             case .loaded(let songs):
 
-                List(songs) { song in
+                List(store.sortedSongs(songs, by: sortOption)) { song in
 
                     NavigationLink(
                         destination: SongDetailView(song: song)
@@ -91,6 +92,20 @@ struct SongsView: View {
             store.getSongs(searchText)
         }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Sort by", selection: $sortOption) {
+                        ForEach(SortOption.allCases, id: \.self) { option in
+                            Text(option.rawValue)
+                                .tag(option)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                }
+                .accessibilityLabel("Sort results")
+            }
+
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Favorites", systemImage: "heart") {
                     showFavorites = true

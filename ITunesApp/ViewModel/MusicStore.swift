@@ -8,6 +8,14 @@
 import Observation
 import Foundation
 
+// Opciones para ordenar la búsqueda
+enum SortOption: String, CaseIterable {
+    case relevance = "Relevance"
+    case releaseDate = "Release date"
+    case duration = "Duration"
+    case price = "Price"
+}
+
 @Observable
 class MusicStore {
     
@@ -113,6 +121,60 @@ class MusicStore {
     private func saveFavorites<Item: Encodable>(_ items: [Item], forKey key: String) {
         if let data = try? JSONEncoder().encode(items) {
             UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+    
+    func sortedSongs(_ songs: [Song], by option: SortOption) -> [Song] {
+        switch option {
+        case .relevance:
+            return songs
+
+        case .releaseDate:
+            return sortByReleaseDate(songs) { $0.releaseDate }
+
+        case .duration:
+            return songs.sorted {
+                $0.trackTimeMillis < $1.trackTimeMillis
+            }
+
+        case .price:
+            return songs.sorted {
+                $0.trackPrice < $1.trackPrice
+            }
+        }
+    }
+
+    func sortedMusicVideos(_ videos: [MusicVideo], by option: SortOption) -> [MusicVideo] {
+        switch option {
+        case .relevance:
+            return videos
+
+        case .releaseDate:
+            return sortByReleaseDate(videos) { $0.releaseDate }
+
+        case .duration:
+            return videos.sorted {
+                ($0.trackTimeMillis ?? Int.max) <
+                ($1.trackTimeMillis ?? Int.max)
+            }
+
+        case .price:
+            return videos.sorted {
+                ($0.trackPrice ?? Double.infinity) <
+                ($1.trackPrice ?? Double.infinity)
+            }
+        }
+    }
+
+    private func sortByReleaseDate<T>(
+        _ items: [T],
+        date: (T) -> String
+    ) -> [T] {
+        let formatter = ISO8601DateFormatter()
+
+        return items.sorted {
+            (formatter.date(from: date($0)) ?? Date.distantPast) >
+            (formatter.date(from: date($1)) ?? Date.distantPast)
         }
     }
 }
