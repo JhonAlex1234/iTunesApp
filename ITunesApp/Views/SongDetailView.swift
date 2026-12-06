@@ -12,11 +12,15 @@ struct SongDetailView: View {
 
             VStack(spacing: 24) {
 
-                Image("MusicalIconGrey")
-                    .resizable()
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: 250)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                AsyncImage(url: URL(string: song.artworkUrl100)) { image in
+                    image
+                        .resizable()
+                        .scaledToFit()
+                } placeholder: {
+                    ProgressView()
+                }
+                .frame(width: 250, height: 250)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
 
                 VStack(spacing: 6) {
 

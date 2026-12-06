@@ -16,6 +16,12 @@ enum SortOption: String, CaseIterable {
     case price = "Price"
 }
 
+// Definir el orden de los resultados
+enum SortOrder: String, CaseIterable {
+    case ascending = "Ascending"
+    case descending = "Descending"
+}
+
 @Observable
 class MusicStore {
     
@@ -124,44 +130,84 @@ class MusicStore {
         }
     }
     
-    func sortedSongs(_ songs: [Song], by option: SortOption) -> [Song] {
+    func sortedSongs(
+        _ songs: [Song],
+        by option: SortOption,
+        order: SortOrder
+    ) -> [Song] {
+
         switch option {
         case .relevance:
             return songs
 
         case .releaseDate:
-            return sortByReleaseDate(songs) { $0.releaseDate }
+            return songs.sorted {
+                order == .ascending
+                    ? $0.releaseDate < $1.releaseDate
+                    : $0.releaseDate > $1.releaseDate
+            }
 
         case .duration:
             return songs.sorted {
-                $0.trackTimeMillis < $1.trackTimeMillis
+                order == .ascending
+                    ? $0.trackTimeMillis < $1.trackTimeMillis
+                    : $0.trackTimeMillis > $1.trackTimeMillis
             }
 
         case .price:
             return songs.sorted {
-                $0.trackPrice < $1.trackPrice
+                order == .ascending
+                    ? $0.trackPrice < $1.trackPrice
+                    : $0.trackPrice > $1.trackPrice
             }
         }
     }
 
-    func sortedMusicVideos(_ videos: [MusicVideo], by option: SortOption) -> [MusicVideo] {
+    func sortedMusicVideos(
+        _ videos: [MusicVideo],
+        by option: SortOption,
+        order: SortOrder
+    ) -> [MusicVideo] {
+
         switch option {
         case .relevance:
             return videos
 
         case .releaseDate:
-            return sortByReleaseDate(videos) { $0.releaseDate }
+            return videos.sorted {
+                order == .ascending
+                    ? $0.releaseDate < $1.releaseDate
+                    : $0.releaseDate > $1.releaseDate
+            }
 
         case .duration:
             return videos.sorted {
-                ($0.trackTimeMillis ?? Int.max) <
-                ($1.trackTimeMillis ?? Int.max)
+                guard let first = $0.trackTimeMillis else {
+                    return false
+                }
+
+                guard let second = $1.trackTimeMillis else {
+                    return true
+                }
+
+                return order == .ascending
+                    ? first < second
+                    : first > second
             }
 
         case .price:
             return videos.sorted {
-                ($0.trackPrice ?? Double.infinity) <
-                ($1.trackPrice ?? Double.infinity)
+                guard let first = $0.trackPrice else {
+                    return false
+                }
+
+                guard let second = $1.trackPrice else {
+                    return true
+                }
+
+                return order == .ascending
+                    ? first < second
+                    : first > second
             }
         }
     }

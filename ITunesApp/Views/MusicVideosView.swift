@@ -14,6 +14,7 @@ struct MusicVideosView: View {
     
     @State private var showFavorites = false
     @State private var sortOption: SortOption = .relevance
+    @State private var sortOrder: SortOrder = .ascending
     
     // Variable para los vídeos musicales
     @Environment(MusicStore.self) private var store
@@ -44,7 +45,7 @@ struct MusicVideosView: View {
 
             case .loaded(let videos):
 
-                List(store.sortedMusicVideos(videos, by: sortOption)) { video in
+                List(store.sortedMusicVideos(videos, by: sortOption, order: sortOrder)) { video in
 
                     NavigationLink(destination: MusicVideoDetailView(video: video)) {
                         MusicVideoRowComponent(
@@ -96,9 +97,21 @@ struct MusicVideosView: View {
                                 .tag(option)
                         }
                     }
+
+                    Divider()
+
+                    Picker("Sort order", selection: $sortOrder) {
+                        ForEach(SortOrder.allCases, id: \.self) { order in
+                            Text(order.rawValue)
+                                .tag(order)
+                        }
+                    }
+                    .disabled(sortOption == .relevance)
+
                 } label: {
                     Image(systemName: "arrow.up.arrow.down")
                 }
+                .tint(Color.accentColor)
                 .accessibilityLabel("Sort results")
             }
 

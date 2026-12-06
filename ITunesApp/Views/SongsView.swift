@@ -14,6 +14,7 @@ struct SongsView: View {
     
     @State private var showFavorites = false
     @State private var sortOption: SortOption = .relevance
+    @State private var sortOrder: SortOrder = .ascending
     
     // ViewModel de la música
     @Environment(MusicStore.self) private var store
@@ -45,7 +46,7 @@ struct SongsView: View {
 
             case .loaded(let songs):
 
-                List(store.sortedSongs(songs, by: sortOption)) { song in
+                List(store.sortedSongs(songs, by: sortOption, order: sortOrder)) { song in
 
                     NavigationLink(
                         destination: SongDetailView(song: song)
@@ -100,9 +101,21 @@ struct SongsView: View {
                                 .tag(option)
                         }
                     }
+
+                    Divider()
+
+                    Picker("Sort order", selection: $sortOrder) {
+                        ForEach(SortOrder.allCases, id: \.self) { order in
+                            Text(order.rawValue)
+                                .tag(order)
+                        }
+                    }
+                    .disabled(sortOption == .relevance)
+
                 } label: {
                     Image(systemName: "arrow.up.arrow.down")
                 }
+                .tint(Color.accentColor)
                 .accessibilityLabel("Sort results")
             }
 
