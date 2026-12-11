@@ -1,6 +1,4 @@
-# iTunesApp
-
-# iTunesApp
+# iTunesApp - SYNC
 
 ## Demo
 
